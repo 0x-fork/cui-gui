@@ -6,6 +6,7 @@ What changed in CUI, newest first. Every component mentioned here runs live in t
 
 ### Added
 
+- `cui_json_opts.max_nodes`: how many values a JSON document may hold before the JSON viewer reports it as too large. It was fixed at 4,096 and still defaults to that, so a bigger response can be shown by raising it. See [JSON viewer](docs/components-more.md#json-viewer).
 - `cui_command_palette_query`: the text typed in the command palette's search field, so an app can offer a command made from it, such as one that opens a pasted link. The search field holds 1023 bytes, up from 127, so a long URL fits. See [Command palette](docs/components.md#command-palette).
 - `examples/mindmap.c`, *Grove*: a mind map on the board, with ideas that hold notes, lists, pictures and video links, lines pulled from their handles, styled and labelled, a context menu and a panel that edits what is selected. It is among the example apps of a release and on the docs site ([#161](https://github.com/yappologistic/CUI/pull/161)).
 - Board context menu and keys: `cui_board_menu` after `cui_board_end` builds a menu for the item, line or empty spot that was right-clicked (or the selection, with Shift+F10), and Alt with an arrow goes along a line to the item joined in that direction. See [Board](docs/components-more.md#board) ([#160](https://github.com/yappologistic/CUI/pull/160)).
