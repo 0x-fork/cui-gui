@@ -6,6 +6,7 @@ What changed in CUI, newest first. Every component mentioned here runs live in t
 
 ### Added
 
+- `cui_command_palette_query`: the text typed in the command palette's search field, so an app can offer a command made from it, such as one that opens a pasted link. The search field holds 1023 bytes, up from 127, so a long URL fits. See [Command palette](docs/components.md#command-palette).
 - `examples/mindmap.c`, *Grove*: a mind map on the board, with ideas that hold notes, lists, pictures and video links, lines pulled from their handles, styled and labelled, a context menu and a panel that edits what is selected. It is among the example apps of a release and on the docs site ([#161](https://github.com/yappologistic/CUI/pull/161)).
 - Board context menu and keys: `cui_board_menu` after `cui_board_end` builds a menu for the item, line or empty spot that was right-clicked (or the selection, with Shift+F10), and Alt with an arrow goes along a line to the item joined in that direction. See [Board](docs/components-more.md#board) ([#160](https://github.com/yappologistic/CUI/pull/160)).
 - Board items show a handle on each side: pull one onto another item to join them (`cui_board_link_created`), or onto empty space to ask for a new item there (`cui_board_link_dropped`). A double click on an item or on empty space, or Enter on an item, is reported by `cui_board_activated`. The gallery's board makes new ideas this way. See [Board](docs/components-more.md#board) ([#159](https://github.com/yappologistic/CUI/pull/159)).
