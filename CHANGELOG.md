@@ -32,6 +32,7 @@ What changed in CUI, newest first. Every component mentioned here runs live in t
 - Text area: `.password` masks the text, as it does in the text field, instead of showing it beside a show/hide button. Each character is a bullet, newlines stay, and lines break after as many bullets as fit, so word lengths do not show. Clicks, Up and Down, End and the input method position follow the bullets ([#171](https://github.com/yappologistic/CUI/pull/171)).
 - Password field: the caret, the selection and clicks follow every bullet of a password longer than 341 characters; they stopped at the 341st ([#171](https://github.com/yappologistic/CUI/pull/171)).
 - Tag input: removing a tag with Backspace or its close button keeps the tags beyond the 64 the field shows, and the other tags stay as written ([#170](https://github.com/yappologistic/CUI/pull/170)).
+- The flame graph, trace viewer and timeline editor now scroll overflowing rows with the wheel, zoom over the time ruler or with Ctrl/Cmd, and pan time with Shift or a sideways wheel. Slight trackpad drift no longer chooses a different action. See [Navigating time charts](docs/chart-navigation.md).
 - An installed CUI whose headers go somewhere other than `include` (`-DCMAKE_INSTALL_INCLUDEDIR=headers`) records that directory in its CMake package, so `find_package(cui)` finds `cui/cui.h` ([#135](https://github.com/yappologistic/CUI/pull/135)).
 
 ## 2026-11-25 · 1.5: phones, GPU renderers and many fixes
