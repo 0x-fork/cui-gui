@@ -16,6 +16,7 @@ What changed in CUI, newest first. Every component mentioned here runs live in t
 ### Fixed
 
 - With text shaping on, wrapped Persian and Arabic text no longer reshapes on every frame: its widths stay cached between frames and line breaks are found from the shaped advances, then checked exactly. Scrolling a long screen of Persian text went from about 30 ms a frame to about 6 ms in the contributor's measurements ([#13](https://github.com/yappologistic/CUI/pull/13)).
+- Text area: `.password` masks the text, as it does in the text field, instead of showing it beside a show/hide button. Each character is a bullet, newlines stay, and lines break after as many bullets as fit, so word lengths do not show. Clicks, Up and Down and the input method position follow the bullets.
 - Tag input: removing a tag with Backspace or its close button keeps the tags beyond the 64 the field shows, and the other tags stay as written.
 - An installed CUI whose headers go somewhere other than `include` (`-DCMAKE_INSTALL_INCLUDEDIR=headers`) records that directory in its CMake package, so `find_package(cui)` finds `cui/cui.h` ([#135](https://github.com/yappologistic/CUI/pull/135)).
 
