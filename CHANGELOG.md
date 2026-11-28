@@ -25,6 +25,7 @@ What changed in CUI, newest first. Every component mentioned here runs live in t
 ### Changed
 
 - `-DCUI_PLATFORM=wayland` now builds the native Wayland window instead of the SDL2 backend held to its Wayland driver, so it needs `wayland-client`, `wayland-egl`, `wayland-cursor`, `xkbcommon`, `wayland-protocols` 1.31 or newer and `wayland-scanner` rather than SDL2. The native window has no input-method support yet: an app that needs it on Wayland can build with `-DCUI_PLATFORM=sdl2` and run with `SDL_VIDEODRIVER=wayland` ([#163](https://github.com/yappologistic/CUI/pull/163)).
+- `cui_metric_opts.color` colors a metric's value, so a count that needs attention shows it at a glance; a theme color such as `CUI_COLOR_DANGER` follows light and dark, and the change beside the value keeps its own color. See [Card and metric](docs/components.md#card-and-metric).
 
 ### Fixed
 
