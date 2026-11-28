@@ -16,6 +16,7 @@ What changed in CUI, newest first. Every component mentioned here runs live in t
 ### Fixed
 
 - With text shaping on, wrapped Persian and Arabic text no longer reshapes on every frame: its widths stay cached between frames and line breaks are found from the shaped advances, then checked exactly. Scrolling a long screen of Persian text went from about 30 ms a frame to about 6 ms in the contributor's measurements ([#13](https://github.com/yappologistic/CUI/pull/13)).
+- Tabs: a tab selected before the strip is first laid out scrolls into view once it is, as a tab selected later does, instead of staying outside a narrow strip until the selection changes.
 - Gallery: on the *Navigation* page the stepper's Next button keeps the keyboard focus when it becomes Finish, so a second Enter finishes the steps.
 - Text area: `.password` masks the text, as it does in the text field, instead of showing it beside a show/hide button. Each character is a bullet, newlines stay, and lines break after as many bullets as fit, so word lengths do not show. Clicks, Up and Down, End and the input method position follow the bullets.
 - Password field: the caret, the selection and clicks follow every bullet of a password longer than 341 characters; they stopped at the 341st.
