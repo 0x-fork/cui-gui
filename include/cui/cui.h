@@ -3388,7 +3388,7 @@ CUI_API void cui_status_bar_progress_ex(cui_ctx *ui, float value, const cui_stat
  * double click there maximizes or restores it, as on the system's title bar. The bar is 40 points
  * high: give the controls in it CUI_SIZE_SM. Like the other bars it has no fill of its own and a
  * hairline under it. The title and the window buttons dim while the window is in the background.
- * Where the system draws the title bar (macOS, X11, SDL2, GLFW, an app without custom_title_bar)
+ * Where the system draws the title bar (macOS, X11, Wayland, SDL2, GLFW, an app without custom_title_bar)
  * it is the same bar without window buttons, so one layout serves both.
  *
  * A sidebar can reach up into the title bar: put a segment with .no_window_buttons at the top of
