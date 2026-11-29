@@ -15,6 +15,7 @@ What changed in CUI, newest first. Every component mentioned here runs live in t
 
 ### Fixed
 
+- With text shaping on, wrapped Persian and Arabic text no longer reshapes on every frame: its widths stay cached between frames and line breaks are found from the shaped advances, then checked exactly. Scrolling a long screen of Persian text went from about 30 ms a frame to about 6 ms in the contributor's measurements ([#13](https://github.com/yappologistic/CUI/pull/13)).
 - An installed CUI whose headers go somewhere other than `include` (`-DCMAKE_INSTALL_INCLUDEDIR=headers`) records that directory in its CMake package, so `find_package(cui)` finds `cui/cui.h` ([#135](https://github.com/yappologistic/CUI/pull/135)).
 
 ## 2026-11-25 · 1.5: phones, GPU renderers and many fixes
