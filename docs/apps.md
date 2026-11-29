@@ -150,6 +150,8 @@ Ask for a shortcut in the frame function, and skip it while the user is typing:
 if (!cui_wants_keyboard(ui) && cui_shortcut(ui, CUI_MOD_PRIMARY, CUI_KEY_S)) save();
 ```
 
+`cui_wants_keyboard` answers the same anywhere in the frame function, also before the field that has the focus is built, so a shortcut checked at the top of the frame stays quiet while the user types.
+
 To move the cursor into a field from a shortcut, such as `/` for search, pass the field's id to `cui_focus_id`. Any focusable control takes the focus when it is next built, in this frame or a later one, and `cui_focus_id(ui, 0)` clears the focus:
 
 ```c
