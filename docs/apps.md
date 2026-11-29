@@ -150,6 +150,13 @@ Ask for a shortcut in the frame function, and skip it while the user is typing:
 if (!cui_wants_keyboard(ui) && cui_shortcut(ui, CUI_MOD_PRIMARY, CUI_KEY_S)) save();
 ```
 
+To move the cursor into a field from a shortcut, such as `/` for search, pass the field's id to `cui_focus_id`. Any focusable control takes the focus when it is next built, in this frame or a later one, and `cui_focus_id(ui, 0)` clears the focus:
+
+```c
+if (!cui_wants_keyboard(ui) && cui_key_pressed(ui, CUI_KEY_SLASH)) cui_focus_id(ui, cui_make_id(ui, "Search"));
+cui_search(ui, "Search", query, sizeof query);
+```
+
 `CUI_MOD_PRIMARY` is Command on macOS and Ctrl elsewhere. `cui_key_pressed`, `cui_key_down`, `cui_mouse_pos`, `cui_mouse_down` and `cui_mouse_clicked` read the raw state, and `cui_wants_mouse` is true while the pointer is over a component or held by one. Files dropped on the window arrive through `cui_dropped_file_count` and `cui_dropped_file`.
 
 ## Shipping
