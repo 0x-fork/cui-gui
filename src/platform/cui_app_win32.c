@@ -56,6 +56,7 @@ typedef struct {
     PFN_wglSwapIntervalEXT set_swap_interval;
     BITMAPINFO bmi;
     HANDLE timer;          /* timed waits: high resolution where Windows has it (10 1803 and later) */
+    int frame_dark;        /* the theme the system's frame was last set to: 1 dark, 0 light, -1 not yet */
 } cui__win32;
 
 static HMODULE cui__opengl32;
@@ -127,6 +128,16 @@ static void cui__win32_dark_titlebar(HWND hwnd, bool dark) {
     if (!set) return;
     BOOL v = dark ? TRUE : FALSE;
     if (FAILED(set(hwnd, 20, &v, sizeof v))) set(hwnd, 19, &v, sizeof v);
+}
+
+/* The system's title bar and frame follow the app's theme: also when the app switches it with
+ * cui_set_theme, which no window message reports, so the loop checks before each wait. */
+static void cui__win32_sync_frame_theme(cui_app *app) {
+    cui__win32 *w = cui__w(app);
+    int dark = cui_get_theme_mode(app->ui) == CUI_THEME_DARK;
+    if (!w || !w->hwnd || dark == w->frame_dark) return;
+    w->frame_dark = dark;
+    cui__win32_dark_titlebar(w->hwnd, dark != 0);
 }
 
 static int cui__win32_mods(void) {
@@ -566,7 +577,7 @@ static LRESULT CALLBACK cui__win32_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM l
             int dark = cui__plat_system_dark();
             if (dark >= 0) {
                 cui_set_theme(ui, dark ? CUI_THEME_DARK : CUI_THEME_LIGHT);
-                cui__win32_dark_titlebar(hwnd, dark == 1);
+                cui__win32_sync_frame_theme(app);
             }
         }
         break;
@@ -642,7 +653,8 @@ bool cui__plat_init(cui_app *app) {
     LPCWSTR ids[CUI_CURSOR_COUNT] = { (LPCWSTR)IDC_ARROW, (LPCWSTR)IDC_HAND, (LPCWSTR)IDC_IBEAM, (LPCWSTR)IDC_SIZEWE,
                                       (LPCWSTR)IDC_SIZENS, (LPCWSTR)IDC_SIZEALL, (LPCWSTR)IDC_NO };
     for (int i = 0; i < CUI_CURSOR_COUNT; i++) w->cursors[i] = LoadCursorW(NULL, ids[i]);
-    cui__win32_dark_titlebar(w->hwnd, app->desc.theme == CUI_THEME_DARK);
+    w->frame_dark = -1;
+    cui__win32_sync_frame_theme(app);
     cui_platform_iface pi;
     memset(&pi, 0, sizeof pi);
     pi.user = app;
@@ -771,6 +783,7 @@ void cui__plat_set_size(cui_app *app, int width, int height) {
 void *cui__plat_native(cui_app *app) { return cui__w(app)->hwnd; }
 
 void cui__plat_wait(cui_app *app, double timeout) {
+    cui__win32_sync_frame_theme(app);
     if (timeout != 0) {
         /* QS_ALLINPUT without QS_RAWINPUT: CUI does not register for raw input, and Wine
          * leaves that bit set, which made every wait return at once */
