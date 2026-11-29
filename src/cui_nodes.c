@@ -1245,6 +1245,9 @@ typedef struct {
     bool del_request; cui__nc_ints pend_del, pend_rm;
     cui__nc_ints ev_new; int ev_new_read;  /* lines made: from, to */
     cui__bd_spots ev_drop, ev_act;
+    /* what the items and links report while they are built (an item activated, a label kept) waits
+     * here for the next frame, so a caller reading right after cui_board_begin sees it */
+    cui__bd_spots pend_act; cui__nc_ints pend_lbl;
     /* a line being pulled from the handle on side ln_side of item ln_from */
     int ln_from, ln_side, ln_target; bool ln_has_target;
     /* the context menu: what it is for, and one past the frame the caller last asked for it (0 never) */
@@ -1294,6 +1297,7 @@ static void cui__bd_dtor(cui_ctx *ui, void *data) {
     cui__free(ui, st->ev_del.v); cui__free(ui, st->ev_rm.v); cui__free(ui, st->ev_lbl.v);
     cui__free(ui, st->pend_del.v); cui__free(ui, st->pend_rm.v);
     cui__free(ui, st->ev_new.v); cui__free(ui, st->ev_drop.v); cui__free(ui, st->ev_act.v);
+    cui__free(ui, st->pend_act.v); cui__free(ui, st->pend_lbl.v);
 }
 
 static cui_id cui__bd_card_id(cui_id bid, int item) { return cui__hash(&item, sizeof item, bid ^ 0xB0A2Du); }
@@ -2079,6 +2083,10 @@ bool cui_board_begin_ex(cui_ctx *ui, const char *id_str, cui_node_view *view, co
     st->pend_del.n = st->pend_rm.n = 0;
     st->ev_new.n = st->ev_new_read = 0;
     st->ev_drop.n = st->ev_drop.read = st->ev_act.n = st->ev_act.read = 0;
+    /* and what the items and links reported while the last frame built them */
+    for (int i = 0; i < st->pend_act.n; i++) cui__bd_push_spot(ui, &st->ev_act, st->pend_act.v[i].item, st->pend_act.v[i].x, st->pend_act.v[i].y);
+    for (int i = 0; i < st->pend_lbl.n; i++) cui__nc_push(ui, &st->ev_lbl, st->pend_lbl.v[i]);
+    st->pend_act.n = st->pend_lbl.n = 0;
     st->move_dx = st->move_dy = 0;
     /* read only ends a move, a resize or a line being pulled: editing again takes a new press */
     if (b->read_only && (st->mode == BD_PEND_DRAG || st->mode == BD_DRAG || st->mode == BD_RESIZE || st->mode == BD_LINK)) { st->mode = BD_IDLE; st->rs_apply = false; }
@@ -2297,11 +2305,11 @@ bool cui_board_item_begin_ex(cui_ctx *ui, int item_id, cui_rect *rect, const cui
         cui__bd_press_item(ui, b, &p);
     }
     if (r.right_clicked && !b->disabled) cui__bd_open_menu(ui, b, item_id, -1, ui->mx, ui->my);
-    /* a double click, or Enter on the focused item, activates it */
+    /* a double click, or Enter on the focused item, activates it (reported in the next frame) */
     if (!b->disabled && r.double_clicked)
-        cui__bd_push_spot(ui, &st->ev_act, item_id, (ui->mx - b->v.ox) / z, (ui->my - b->v.oy) / z);
+        cui__bd_push_spot(ui, &st->pend_act, item_id, (ui->mx - b->v.ox) / z, (ui->my - b->v.oy) / z);
     else if (!b->disabled && r.focused && cui_key_pressed(ui, CUI_KEY_ENTER)) {
-        cui__bd_push_spot(ui, &st->ev_act, item_id, rect->x + w * 0.5f, rect->y + h * 0.5f);
+        cui__bd_push_spot(ui, &st->pend_act, item_id, rect->x + w * 0.5f, rect->y + h * 0.5f);
         ui->kpressed[CUI_KEY_ENTER] = 0;
     }
     /* its handles show while it, one of them, or the margin they sit in is under the pointer, and
@@ -2430,7 +2438,7 @@ static void cui__bd_label(cui_ctx *ui, cui__bd_build *b, const cui__bd_link *l, 
     if (edit) {
         cui_push_id_int(ui, l->id);
         if (cui_inline_edit(ui, "##label", edit, cap, .font = CUI_FONT_BODY, .size = fs, .placeholder = "Label") & CUI_CHANGED)
-            cui__nc_push(ui, &st->ev_lbl, l->id);
+            cui__nc_push(ui, &st->pend_lbl, l->id);   /* reported in the next frame */
         cui_pop_id(ui);
     } else {
         cui__text_node(ui, text, -1, CUI_FONT_BODY, size, CUI_C(ui, TEXT_SECONDARY), false);

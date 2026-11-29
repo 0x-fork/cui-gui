@@ -6749,13 +6749,13 @@ typedef struct { cui_node_view view; cui_rect a, b, c; char label[32]; int chang
 static void build_board_labels(cui_ctx *ui, void *user) {
     board_label_ctx *c = user;
     if (cui_board_begin(ui, "labels", &c->view, .height = CUI_PX(400))) {
+        int id;   /* read right after cui_board_begin, as the docs say */
+        while (cui_board_label_changed(ui, &id)) { c->changed++; c->last_changed = id; }
         cui_board_item(ui, 1, &c->a) { cui_text(ui, "A"); }
         cui_board_item(ui, 2, &c->b) { cui_text(ui, "B"); }
         cui_board_item(ui, 3, &c->c) { cui_text(ui, "C"); }
         c->sel_edit = cui_board_link(ui, 7, 1, 2, .path = CUI_BOARD_STRAIGHT, .label_edit = c->label, .label_cap = sizeof c->label);
         c->sel_plain = cui_board_link(ui, 8, 1, 3, .path = CUI_BOARD_STRAIGHT, .label = "plain");
-        int id;
-        while (cui_board_label_changed(ui, &id)) { c->changed++; c->last_changed = id; }
         cui_board_end(ui);
     }
 }
@@ -6805,14 +6805,14 @@ typedef struct {
 static void build_board_join(cui_ctx *ui, void *user) {
     board_join_ctx *c = user;
     if (cui_board_begin(ui, "join", &c->view, .height = CUI_PX(400), .read_only = c->read_only)) {
+        int f, t, id; float x, y;   /* read right after cui_board_begin, as the docs say */
+        while (cui_board_link_created(ui, &f, &t)) { c->created++; c->from = f; c->to = t; }
+        while (cui_board_link_dropped(ui, &f, &x, &y)) { c->dropped++; c->drop_from = f; c->x = x; c->y = y; }
+        while (cui_board_activated(ui, &id, &x, &y)) { c->activated++; c->act_item = id; c->x = x; c->y = y; }
         cui_board_item(ui, 1, &c->a) { cui_text(ui, "A"); }
         cui_board_item(ui, 2, &c->b) { cui_text(ui, "B"); }
         cui_board_item(ui, 3, &c->c) { cui_text(ui, "C"); }
         cui_board_link(ui, 7, 1, 2);
-        int f, t, id; float x, y;
-        while (cui_board_link_created(ui, &f, &t)) { c->created++; c->from = f; c->to = t; }
-        while (cui_board_link_dropped(ui, &f, &x, &y)) { c->dropped++; c->drop_from = f; c->x = x; c->y = y; }
-        while (cui_board_activated(ui, &id, &x, &y)) { c->activated++; c->act_item = id; c->x = x; c->y = y; }
         cui_board_end(ui);
     }
 }
@@ -6858,6 +6858,7 @@ static void test_board_join(void) {
     /* a double click on an item, then on the empty canvas */
     click_at(ui, build_board_join, &c, ox + 70, oy + 330);
     click_at(ui, build_board_join, &c, ox + 70, oy + 330);
+    run(ui, build_board_join, &c, 1);   /* an item reports while it is built: seen in the next frame */
     CHECK(c.activated == 1 && c.act_item == 3);
     click_at(ui, build_board_join, &c, ox + 600, oy + 300);
     click_at(ui, build_board_join, &c, ox + 600, oy + 300);
@@ -6867,6 +6868,7 @@ static void test_board_join(void) {
     click_at(ui, build_board_join, &c, ox + 450, oy + 60);
     run(ui, build_board_join, &c, 20);   /* past the double click time */
     key(ui, build_board_join, &c, CUI_KEY_ENTER, 0);
+    run(ui, build_board_join, &c, 1);
     CHECK(c.activated == 3 && c.act_item == 2);
     CHECK_NEAR(c.x, 450, 0.5); CHECK_NEAR(c.y, 70, 0.5);
     cui_destroy(ui);

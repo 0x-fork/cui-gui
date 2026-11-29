@@ -3284,8 +3284,8 @@ CUI_API bool cui_node_deleted(cui_ctx *ui, int *node_id);
 /* Board: boxes placed freely on a canvas that pans and zooms, joined by
  * lines, for mind maps, concept maps and whiteboards. You own the items (an
  * id and a rectangle in canvas points each) and the links; the board moves
- * and resizes the rectangles you pass and reports what the user deleted.
- * Read the deletions right after cui_board_begin, so an item you remove is
+ * and resizes the rectangles you pass and reports what the user did.
+ * Read what it reports right after cui_board_begin, so an item you remove is
  * not built in that frame:
  *
  *     static cui_node_view view;
@@ -3387,7 +3387,8 @@ CUI_API bool cui_board_link_ex(cui_ctx *ui, int link_id, int from_item, int to_i
  * item also removes its lines. */
 CUI_API bool cui_board_item_deleted(cui_ctx *ui, int *item_id);
 CUI_API bool cui_board_link_removed(cui_ctx *ui, int *link_id);
-/* A line whose `label_edit` was changed and kept this frame, one per call. */
+/* A line whose `label_edit` was changed and kept, one per call, reported in the frame after; call
+ * it right after cui_board_begin, like the events below. */
 CUI_API bool cui_board_label_changed(cui_ctx *ui, int *link_id);
 /* A line pulled from an item's handle and dropped on another item: add it if you want it.
  * The board does not report a second line between the same two items. */
@@ -3396,7 +3397,8 @@ CUI_API bool cui_board_link_created(cui_ctx *ui, int *from_item, int *to_item);
  * points: the place for a new item joined to it. */
 CUI_API bool cui_board_link_dropped(cui_ctx *ui, int *from_item, float *x, float *y);
 /* An item double-clicked or given Enter, with (*x, *y) the canvas point clicked (its centre for
- * Enter); *item_id -1 for a double click on the empty canvas: the place for a new item. */
+ * Enter), reported in the frame after; *item_id -1 for a double click on the empty canvas: the
+ * place for a new item. */
 CUI_API bool cui_board_activated(cui_ctx *ui, int *item_id, float *x, float *y);
 /* What a board's context menu was opened on: an item or a line (-1 when not one), and the
  * canvas point. A right click opens it (selecting what it was on), as does Shift+F10 for the
