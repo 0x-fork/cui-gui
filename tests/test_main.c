@@ -2831,7 +2831,7 @@ static void test_palette_close(void) {
     cui_destroy(ui);
 }
 
-typedef struct { bool open; int selected; char query[1100]; char after[1100]; char trace[1100]; } palette_query_case;
+typedef struct { bool open; int selected; char query[1100]; char after[1100]; char trace[1100 + 5]; } palette_query_case;   /* trace: "Open " and the query */
 
 /** Read the query first, then offer a command built from it, as an app adding "Open <query>" does. */
 static void build_palette_query(cui_ctx *ui, void *user) {
