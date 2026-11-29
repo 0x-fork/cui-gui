@@ -665,6 +665,12 @@ static cui_key cui__wl_key(xkb_keysym_t ks) {
     case XKB_KEY_comma: return CUI_KEY_COMMA;
     case XKB_KEY_period: return CUI_KEY_PERIOD;
     case XKB_KEY_slash: return CUI_KEY_SLASH;
+    case XKB_KEY_bracketleft: return CUI_KEY_LEFT_BRACKET;
+    case XKB_KEY_bracketright: return CUI_KEY_RIGHT_BRACKET;
+    case XKB_KEY_semicolon: return CUI_KEY_SEMICOLON;
+    case XKB_KEY_apostrophe: return CUI_KEY_APOSTROPHE;
+    case XKB_KEY_backslash: return CUI_KEY_BACKSLASH;
+    case XKB_KEY_grave: return CUI_KEY_GRAVE;
     default: return CUI_KEY_NONE;
     }
 }
