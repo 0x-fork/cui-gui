@@ -12466,6 +12466,12 @@ static void test_punctuation_keys(void) {
         CHECK(!cui_key_down(ui, keys[i]));
         cui_end_frame(ui);
     }
+    /* each has a name, so a recorded Ctrl+[ reads as one in a shortcut recorder or a menu */
+    static const char *const names[] = { "[", "]", ";", "'", "\\", "`" };
+    for (int i = 0; i < (int)(sizeof keys / sizeof keys[0]); i++) CHECK(strcmp(cui_key_name(keys[i]), names[i]) == 0);
+    cui_begin_frame(ui, 1.0f / 60.0f);
+    CHECK(strcmp(cui_shortcut_label(ui, (cui_key_combo){ .mods = CUI_MOD_CTRL, .key = CUI_KEY_LEFT_BRACKET }), "Ctrl [") == 0);
+    cui_end_frame(ui);
     cui_destroy(ui);
 }
 

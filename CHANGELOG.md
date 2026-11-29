@@ -6,6 +6,7 @@ What changed in CUI, newest first. Every component mentioned here runs live in t
 
 ### Added
 
+- Keys `[` `]` `;` `'` `\` and `` ` ``: `CUI_KEY_LEFT_BRACKET`, `CUI_KEY_RIGHT_BRACKET`, `CUI_KEY_SEMICOLON`, `CUI_KEY_APOSTROPHE`, `CUI_KEY_BACKSLASH` and `CUI_KEY_GRAVE`, from every window backend, so an app can bind them, such as Ctrl+[ to go back. The keymap shows them, and the shortcut recorder and `cui_shortcut_label` name them. See [Your own shortcuts and input](docs/apps.md#your-own-shortcuts-and-input) ([#151](https://github.com/yappologistic/CUI/pull/151)).
 - `cui_focus_id(ui, id)` gives the keyboard focus to any focusable control by its id, such as a search field on `/` or Ctrl+F, when that control is next built; `cui_focus_id(ui, 0)` clears it. See [Your own shortcuts and input](docs/apps.md#your-own-shortcuts-and-input) ([#149](https://github.com/yappologistic/CUI/pull/149)).
 - JSON viewer: a click selects a value, and `cui_json_view_selected_path` and `cui_json_view_selected_value` answer its path (`items[2].name`) and its text (a string decoded, or the JSON of an object or array), so an app can copy one value from a document. Object and array rows still fold on a click. See [JSON viewer](docs/components-more.md#json-viewer).
 - `cui_json_opts.max_nodes`: how many values a JSON document may hold before the JSON viewer reports it as too large. It was fixed at 4,096 and still defaults to that, so a bigger response can be shown by raising it. See [JSON viewer](docs/components-more.md#json-viewer).
